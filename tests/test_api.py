@@ -15,7 +15,7 @@ from clinic_agent.api.whatsapp import process_message, verify_signature
 from clinic_agent.bootstrap import Runtime, create_runtime
 from clinic_agent.config import Settings
 from clinic_agent.knowledge import LocalFAQKnowledgeBase
-from tests.fakes import ScriptedChatModel, assistant_message, tool_call
+from tests.fakes import FailingChatModel, ScriptedChatModel, assistant_message, tool_call
 from tests.support import PATIENT_ID, find_future_slot
 
 
@@ -33,6 +33,15 @@ def make_runtime(
         checkpointer=InMemorySaver(),
         knowledge=knowledge,
     )
+
+
+def test_provider_failure_returns_503(settings: Settings) -> None:
+    runtime = create_runtime(settings, model=FailingChatModel(), checkpointer=InMemorySaver())
+    app = create_app(settings, runtime=runtime)
+    with TestClient(app) as client:
+        response = client.post("/v1/chat", json={"message": "Hello"})
+        assert response.status_code == 503
+        assert "provider" in response.json()["detail"].lower()
 
 
 def test_root_serves_the_chat_console(settings: Settings) -> None:

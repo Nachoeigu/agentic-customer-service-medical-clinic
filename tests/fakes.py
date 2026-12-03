@@ -40,3 +40,29 @@ def assistant_message(
 
 def tool_call(name: str, arguments: dict[str, Any], call_id: str = "call_1") -> dict[str, Any]:
     return {"name": name, "args": arguments, "id": call_id, "type": "tool_call"}
+
+
+class ProviderError(RuntimeError):
+    def __init__(self, status_code: int) -> None:
+        super().__init__("provider failure")
+        self.status_code = status_code
+
+
+class FailingChatModel(BaseChatModel):
+    status_code: int = 403
+
+    def _generate(
+        self,
+        messages: list[Any],
+        stop: list[str] | None = None,
+        run_manager: Any = None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        raise ProviderError(self.status_code)
+
+    def bind_tools(self, tools: Any, **kwargs: Any) -> FailingChatModel:
+        return self
+
+    @property
+    def _llm_type(self) -> str:
+        return "failing"
