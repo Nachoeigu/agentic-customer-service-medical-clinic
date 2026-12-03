@@ -181,6 +181,12 @@ src/clinic_agent/
 tests/            unit, graph, and API tests (no API keys required)
 ```
 
+## Troubleshooting
+
+- **`503` from `/v1/chat`**: the language-model provider rejected the credentials or is unavailable. Check `CLINIC_LLM_MODEL` and the provider key. The console shows the same message instead of a stack trace.
+- **`409` from `/v1/chat`**: the conversation is waiting for a confirmation; send `confirmation: true` or `false`, or answer YES/NO in the console.
+- **No slots**: availability is generated for 30 days from the first seed. Re-run `clinic-seed --reset` to regenerate it.
+
 ## Notes on scale
 
 SQLite with WAL is enough for a single clinic and a single API process (or a

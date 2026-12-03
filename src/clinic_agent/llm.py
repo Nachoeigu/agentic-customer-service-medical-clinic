@@ -6,6 +6,8 @@ vendor package to be installed.
 
 from __future__ import annotations
 
+import os
+
 from langchain_core.language_models.chat_models import BaseChatModel
 
 from clinic_agent.config import Settings
@@ -23,6 +25,10 @@ def build_chat_model(settings: Settings) -> BaseChatModel:
     # unless the deployment explicitly configures one.
     if settings.llm_temperature is not None:
         common["temperature"] = settings.llm_temperature
+    # Vault-provided credentials expose a per-provider gateway URL.
+    base_url = os.getenv(f"{provider.upper()}_API_KEY_BASE_URL")
+    if base_url:
+        common["base_url"] = base_url
 
     try:
         if provider == "openai":

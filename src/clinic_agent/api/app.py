@@ -38,6 +38,15 @@ def _console_template() -> str:
     return (files("clinic_agent.api") / "static" / "index.html").read_text(encoding="utf-8")
 
 
+def _provider_status(exc: Exception) -> int | None:
+    status = getattr(exc, "status_code", None)
+    if isinstance(status, int):
+        return status
+    response = getattr(exc, "response", None)
+    status = getattr(response, "status_code", None)
+    return status if isinstance(status, int) else None
+
+
 def create_app(
     settings: Settings | None = None,
     *,
@@ -143,7 +152,21 @@ def create_app(
                 )
             graph_input = {"messages": [HumanMessage(content=body.message or "")]}
 
-        result = await run_in_threadpool(current.graph.invoke, graph_input, config)
+        try:
+            result = await run_in_threadpool(current.graph.invoke, graph_input, config)
+        except Exception as exc:
+            status = _provider_status(exc)
+            if status in {401, 403, 408, 429, 500, 502, 503}:
+                logger.error("chat_provider_error status=%s error=%s", status, type(exc).__name__)
+                raise HTTPException(
+                    status_code=503,
+                    detail=(
+                        "The language model provider is unavailable. "
+                        "Check the provider credentials and try again."
+                    ),
+                ) from exc
+            logger.exception("chat_failed")
+            raise
         interrupts = result.get("__interrupt__") or ()
         if interrupts:
             return ChatResponse(
