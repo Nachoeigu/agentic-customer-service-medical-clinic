@@ -1,4 +1,3 @@
-# Enable by copying this file to .github/workflows/ci.yml and committing.
 name: CI
 
 on:
