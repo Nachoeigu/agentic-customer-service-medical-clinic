@@ -35,6 +35,14 @@ def make_runtime(
     )
 
 
+def test_root_redirects_to_docs(settings: Settings) -> None:
+    app = create_app(settings, runtime=make_runtime(settings))
+    with TestClient(app) as client:
+        response = client.get("/", follow_redirects=False)
+        assert response.status_code == 307
+        assert response.headers["location"] == "/docs"
+
+
 def test_health_and_readiness(settings: Settings) -> None:
     app = create_app(settings, runtime=make_runtime(settings))
     with TestClient(app) as client:
