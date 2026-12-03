@@ -14,12 +14,15 @@ from clinic_agent.errors import ValidationError
 
 def build_chat_model(settings: Settings) -> BaseChatModel:
     provider = settings.llm_provider
-    common = {
+    common: dict[str, object] = {
         "model": settings.llm_name,
-        "temperature": settings.llm_temperature,
         "timeout": settings.llm_timeout_seconds,
         "max_retries": settings.llm_max_retries,
     }
+    # Some models only accept their built-in temperature; omit the parameter
+    # unless the deployment explicitly configures one.
+    if settings.llm_temperature is not None:
+        common["temperature"] = settings.llm_temperature
 
     try:
         if provider == "openai":

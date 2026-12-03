@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     checkpoints_path: Path = PROJECT_ROOT / "var" / "checkpoints.db"
 
     llm_model: str = "anthropic:claude-sonnet-5-5"
-    llm_temperature: float = Field(default=0.0, ge=0.0, le=2.0)
+    llm_temperature: float | None = Field(default=None, ge=0.0, le=2.0)
     llm_timeout_seconds: float = Field(default=30.0, gt=0)
     llm_max_retries: int = Field(default=2, ge=0, le=5)
 
@@ -62,6 +62,7 @@ class Settings(BaseSettings):
         "whatsapp_app_secret",
         "whatsapp_access_token",
         "whatsapp_phone_number_id",
+        "llm_temperature",
         mode="before",
     )
     @classmethod
