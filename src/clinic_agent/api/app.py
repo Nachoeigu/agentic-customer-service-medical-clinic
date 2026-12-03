@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
@@ -88,6 +89,10 @@ def create_app(
 
     def get_runtime(request: Request) -> Runtime:
         return request.app.state.runtime
+
+    @app.get("/", include_in_schema=False)
+    def index() -> RedirectResponse:
+        return RedirectResponse(url="/docs")
 
     @app.get("/healthz", tags=["ops"])
     def healthz() -> dict[str, str]:
