@@ -1,11 +1,8 @@
 {
-  "python_version": "3.11",
-  "dockerfile_lines": [],
-  "dependencies": [
-    "."
-  ],
+  "python_version": "3.12",
+  "dependencies": ["."],
   "graphs": {
-    "agent": "./src/agent.py:app"
+    "clinic_agent": "./src/clinic_agent/server.py:graph"
   },
   "env": ".env"
 }
