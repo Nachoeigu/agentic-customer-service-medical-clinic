@@ -7,12 +7,15 @@ import secrets
 import sqlite3
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from functools import lru_cache
+from html import escape
+from importlib.resources import files
 from typing import Annotated, Any
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import HTMLResponse
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
@@ -28,6 +31,11 @@ from clinic_agent.models import CatalogEntry, Doctor, Specialization
 from clinic_agent.observability import configure_logging
 
 logger = logging.getLogger(__name__)
+
+
+@lru_cache(maxsize=1)
+def _console_template() -> str:
+    return (files("clinic_agent.api") / "static" / "index.html").read_text(encoding="utf-8")
 
 
 def create_app(
@@ -90,9 +98,10 @@ def create_app(
     def get_runtime(request: Request) -> Runtime:
         return request.app.state.runtime
 
-    @app.get("/", include_in_schema=False)
-    def index() -> RedirectResponse:
-        return RedirectResponse(url="/docs")
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def index() -> HTMLResponse:
+        template = _console_template().replace("{{clinic_name}}", escape(settings.clinic_name))
+        return HTMLResponse(template)
 
     @app.get("/healthz", tags=["ops"])
     def healthz() -> dict[str, str]:

@@ -35,12 +35,13 @@ def make_runtime(
     )
 
 
-def test_root_redirects_to_docs(settings: Settings) -> None:
+def test_root_serves_the_chat_console(settings: Settings) -> None:
     app = create_app(settings, runtime=make_runtime(settings))
     with TestClient(app) as client:
-        response = client.get("/", follow_redirects=False)
-        assert response.status_code == 307
-        assert response.headers["location"] == "/docs"
+        response = client.get("/")
+        assert response.status_code == 200
+        assert "Clinic assistant" in response.text
+        assert "Ovide Dental Clinic" in response.text
 
 
 def test_health_and_readiness(settings: Settings) -> None:
