@@ -48,7 +48,7 @@ they only execute after an explicit `yes`. The same graph powers every channel.
 | `interrupt_before` workaround | Real `interrupt()` confirmation flow |
 | Anyone with an ID could read records | Patient ID + date of birth verification, generic failures |
 | Hard dependency on Pinecone and OpenAI embeddings | Local FAQ retriever by default; Pinecone behind an optional extra |
-| No tests, linting, or CI | 56 tests, Ruff, mypy, and GitHub Actions |
+| No tests, linting, or CI | 57 tests, Ruff, mypy, and GitHub Actions |
 
 ## Quickstart
 
