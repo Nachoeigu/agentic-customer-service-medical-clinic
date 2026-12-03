@@ -48,7 +48,7 @@ they only execute after an explicit `yes`. The same graph powers every channel.
 | `interrupt_before` workaround | Real `interrupt()` confirmation flow |
 | Anyone with an ID could read records | Patient ID + date of birth verification, generic failures |
 | Hard dependency on Pinecone and OpenAI embeddings | Local FAQ retriever by default; Pinecone behind an optional extra |
-| No tests, linting, or CI | 55 tests, Ruff, mypy, and a CI workflow template |
+| No tests, linting, or CI | 55 tests, Ruff, mypy, and GitHub Actions |
 
 ## Quickstart
 
@@ -162,8 +162,7 @@ make typecheck   # mypy src
 make check       # lint + typecheck + tests
 ```
 
-CI is defined in `ci/github-actions.yml`. Copy it to `.github/workflows/ci.yml`
-to enable it in GitHub Actions.
+CI runs on every push to `main` and every pull request (`.github/workflows/ci.yml`).
 
 Layout:
 
