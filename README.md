@@ -61,8 +61,10 @@ uv run clinic-seed               # optional: startup seeds an empty database too
 uv run uvicorn clinic_agent.api.app:app --reload --port 8000
 ```
 
-Open <http://localhost:8000/docs>. The demo database is created on first start
-with 10 dentists, 100 synthetic patients, and 30 days of bookable slots.
+Open <http://localhost:8000/> for the built-in chat console, or
+<http://localhost:8000/docs> for the interactive API reference. The demo
+database is created on first start with 10 dentists, 100 synthetic patients,
+and 30 days of bookable slots.
 
 All seeded records are synthetic. To try identity verification, use patient
 ID `1000005` with date of birth `1992-07-05`; set
@@ -92,6 +94,7 @@ curl -s localhost:8000/v1/chat \
 
 | Endpoint | Purpose |
 |---|---|
+| `GET /` | Built-in chat console (HTML) |
 | `POST /v1/chat` | Chat turn; `confirmation` resumes a paused action |
 | `GET /v1/catalog` | Services, specializations, and dentists |
 | `GET /v1/doctors?specialization=` | Filter the team |

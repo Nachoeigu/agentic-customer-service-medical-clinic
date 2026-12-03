@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{clinic_name}} — Front desk</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f4c46'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23f4f1e9' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --ink: #14201d;
+      --muted: #5b6b66;
+      --paper: #f7f5f0;
+      --card: #ffffff;
+      --line: #ddd8cd;
+      --teal: #0f4c46;
+      --teal-soft: #dfeae7;
+      --accent: #b85c38;
+      --error: #8c2f2f;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      display: grid;
+      grid-template-columns: 300px 1fr;
+    }
+    .sidebar {
+      background: var(--teal);
+      color: #f4f1e9;
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .brand { display: flex; gap: 12px; align-items: center; }
+    .mark {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: #f4f1e9; color: var(--teal);
+      font-weight: 700; font-size: 20px;
+    }
+    .brand strong { display: block; font-size: 15px; letter-spacing: .01em; }
+    .brand small { color: #b9cdc8; font-size: 12px; }
+    .status {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: #cfe0dc;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 999px; padding: 7px 11px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #8fd3b2; }
+    .dot.down { background: #e39b8f; }
+    nav { display: grid; gap: 8px; }
+    nav button {
+      text-align: left; font: inherit; font-size: 13px;
+      color: #eef4f2; background: transparent;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 10px; padding: 10px 12px; cursor: pointer;
+    }
+    nav button:hover { background: rgba(255,255,255,.08); }
+    .sidebar footer { margin-top: auto; font-size: 12px; display: grid; gap: 6px; }
+    .sidebar a { color: #b9cdc8; text-decoration: none; border-bottom: 1px solid transparent; }
+    .sidebar a:hover { border-color: #b9cdc8; }
+    main {
+      display: flex; flex-direction: column;
+      height: 100vh; min-width: 0;
+    }
+    header {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 12px; padding: 22px 30px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    header h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
+    header span { color: var(--muted); font-size: 12px; font-family: ui-monospace, monospace; }
+    #messages {
+      flex: 1; overflow-y: auto; padding: 26px 30px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .msg {
+      max-width: min(680px, 86%); padding: 13px 16px;
+      border-radius: var(--radius); line-height: 1.5; font-size: 14.5px;
+      white-space: pre-wrap; overflow-wrap: anywhere;
+      animation: rise .18s ease-out;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+    .assistant {
+      background: var(--card); border: 1px solid var(--line);
+      border-bottom-left-radius: 4px;
+    }
+    .user {
+      background: var(--teal-soft); border: 1px solid #cbded9;
+      align-self: flex-end; border-bottom-right-radius: 4px;
+    }
+    .error {
+      background: #f7e8e5; border: 1px solid #e4c4bd;
+      color: var(--error); font-size: 13.5px;
+    }
+    .meta { color: var(--muted); font-size: 12px; align-self: center; }
+    #confirm {
+      margin: 0 30px 12px; padding: 16px 18px;
+      border: 1px solid #d9c9a8; background: #fdf7e9;
+      border-radius: var(--radius);
+    }
+    #confirm p { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+    #confirm ul { margin: 0 0 12px; padding-left: 18px; font-size: 13px; color: #4c4436; }
+    .confirm-actions { display: flex; gap: 8px; }
+    .confirm-actions button {
+      font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--card); cursor: pointer;
+    }
+    .confirm-actions .approve { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .confirm-actions .decline { color: var(--error); }
+    form {
+      display: flex; gap: 10px; padding: 16px 30px 22px;
+      border-top: 1px solid var(--line); background: var(--paper);
+    }
+    input {
+      flex: 1; font: inherit; font-size: 14.5px; padding: 13px 15px;
+      border: 1px solid var(--line); border-radius: 10px; background: var(--card);
+      color: var(--ink); outline: none;
+    }
+    input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(15,76,70,.12); }
+    form button {
+      font: inherit; font-weight: 600; font-size: 14px; padding: 0 20px;
+      border: 0; border-radius: 10px; background: var(--teal); color: #fff; cursor: pointer;
+    }
+    form button:disabled { opacity: .5; cursor: default; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    @media (max-width: 760px) {
+      body { grid-template-columns: 1fr; }
+      .sidebar { padding: 16px 18px; gap: 14px; }
+      nav { grid-template-columns: 1fr 1fr; }
+      .sidebar footer { display: none; }
+      main { height: calc(100vh - 148px); }
+      header, #messages, form { padding-left: 16px; padding-right: 16px; }
+      #confirm { margin-left: 16px; margin-right: 16px; }
+      .msg { max-width: 94%; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">+</div>
+      <div><strong>{{clinic_name}}</strong><small>Virtual front desk</small></div>
+    </div>
+    <div class="status" id="status"><span class="dot" id="dot"></span><span id="status-text">Connecting…</span></div>
+    <nav aria-label="Quick questions">
+      <button data-prompt="Do you have parking?">Parking &amp; directions</button>
+      <button data-prompt="When is the clinic open?">Opening hours</button>
+      <button data-prompt="Which insurance plans do you accept?">Insurance</button>
+      <button data-prompt="I'd like to book an appointment.">Book a visit</button>
+    </nav>
+    <footer>
+      <a href="/docs">API docs</a>
+      <a href="/openapi.json">OpenAPI schema</a>
+      <a href="/healthz">Health</a>
+    </footer>
+  </aside>
+
+  <main>
+    <header>
+      <h1>Clinic assistant</h1>
+      <span id="thread"></span>
+    </header>
+    <section id="messages" aria-live="polite" aria-label="Conversation">
+      <div class="msg assistant">Hello. I can check availability, book or cancel appointments, and answer questions about the clinic. How can I help?</div>
+    </section>
+    <div id="confirm" hidden aria-live="assertive"></div>
+    <form id="composer">
+      <label class="sr" for="input">Message</label>
+      <input id="input" autocomplete="off" placeholder="Ask about the clinic or an appointment…" maxlength="4000">
+      <button id="send" type="submit">Send</button>
+    </form>
+  </main>
+
+  <script>
+    const messages = document.getElementById("messages");
+    const form = document.getElementById("composer");
+    const input = document.getElementById("input");
+    const sendButton = document.getElementById("send");
+    const confirmBox = document.getElementById("confirm");
+    const threadLabel = document.getElementById("thread");
+    let threadId = null;
+    let pending = false;
+
+    function add(role, text) {
+      const el = document.createElement("div");
+      el.className = "msg " + role;
+      el.textContent = text;
+      messages.appendChild(el);
+      messages.scrollTop = messages.scrollHeight;
+      return el;
+    }
+
+    function setBusy(busy) {
+      sendButton.disabled = busy;
+      input.disabled = busy;
+    }
+
+    function hideConfirmation() {
+      pending = false;
+      confirmBox.hidden = true;
+      confirmBox.replaceChildren();
+    }
+
+    function showConfirmation(payload) {
+      pending = true;
+      confirmBox.replaceChildren();
+      const title = document.createElement("p");
+      title.textContent = payload.message || "Please confirm this change.";
+      confirmBox.appendChild(title);
+      const list = document.createElement("ul");
+      for (const action of payload.actions || []) {
+        const item = document.createElement("li");
+        item.textContent = action.summary || action.tool;
+        list.appendChild(item);
+      }
+      confirmBox.appendChild(list);
+      const actions = document.createElement("div");
+      actions.className = "confirm-actions";
+      const approve = document.createElement("button");
+      approve.className = "approve";
+      approve.textContent = "Confirm";
+      approve.addEventListener("click", () => respond(true));
+      const decline = document.createElement("button");
+      decline.className = "decline";
+      decline.textContent = "Cancel";
+      decline.addEventListener("click", () => respond(false));
+      actions.append(approve, decline);
+      confirmBox.appendChild(actions);
+      confirmBox.hidden = false;
+      confirmBox.scrollIntoView({ block: "nearest" });
+    }
+
+    async function respond(approved) {
+      hideConfirmation();
+      add("user", approved ? "Yes, please." : "No, leave it.");
+      await call({ thread_id: threadId, confirmation: approved });
+    }
+
+    async function call(payload) {
+      setBusy(true);
+      try {
+        const response = await fetch("/v1/chat", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const detail = typeof data.detail === "string" ? data.detail : "Request failed.";
+          add("error", detail + " (" + response.status + ")");
+          return;
+        }
+        threadId = data.thread_id;
+        threadLabel.textContent = threadId ? "thread " + threadId.slice(0, 8) : "";
+        if (data.status === "confirmation_required") {
+          showConfirmation(data.confirmation || {});
+        } else {
+          hideConfirmation();
+          add("assistant", data.reply || "I did not get a response. Please try again.");
+        }
+      } catch (error) {
+        add("error", "Could not reach the clinic service.");
+      } finally {
+        setBusy(false);
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text || pending) return;
+      input.value = "";
+      add("user", text);
+      await call({ message: text, thread_id: threadId || undefined });
+    });
+
+    document.querySelectorAll("nav button").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (pending) return;
+        const text = button.dataset.prompt;
+        input.value = text;
+        form.requestSubmit();
+      });
+    });
+
+    fetch("/healthz")
+      .then((response) => {
+        if (!response.ok) throw new Error();
+        return response.json();
+      })
+      .then(() => {
+        document.getElementById("status-text").textContent = "Service online";
+      })
+      .catch(() => {
+        document.getElementById("dot").classList.add("down");
+        document.getElementById("status-text").textContent = "Service unavailable";
+      });
+  </script>
+</body>
+</html>
