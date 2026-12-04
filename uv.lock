@@ -618,6 +618,7 @@ anthropic = [
     { name = "langchain-anthropic" },
 ]
 dev = [
+    { name = "langchain-openai" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -630,6 +631,9 @@ groq = [
     { name = "langchain-groq" },
 ]
 openai = [
+    { name = "langchain-openai" },
+]
+openrouter = [
     { name = "langchain-openai" },
 ]
 pinecone = [
@@ -645,7 +649,9 @@ requires-dist = [
     { name = "langchain-core", specifier = ">=1.8,<2" },
     { name = "langchain-google-genai", marker = "extra == 'google'", specifier = ">=2" },
     { name = "langchain-groq", marker = "extra == 'groq'", specifier = ">=0.3" },
+    { name = "langchain-openai", marker = "extra == 'dev'", specifier = ">=0.3" },
     { name = "langchain-openai", marker = "extra == 'openai'", specifier = ">=0.3" },
+    { name = "langchain-openai", marker = "extra == 'openrouter'", specifier = ">=0.3" },
     { name = "langchain-pinecone", marker = "extra == 'pinecone'", specifier = ">=0.2" },
     { name = "langgraph", specifier = ">=1.2,<2" },
     { name = "langgraph-checkpoint-sqlite", specifier = ">=2.0,<4" },
@@ -658,7 +664,7 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30,<1" },
 ]
-provides-extras = ["openai", "anthropic", "google", "groq", "pinecone", "dev"]
+provides-extras = ["openai", "anthropic", "google", "groq", "openrouter", "pinecone", "dev"]
 
 [[package]]
 name = "colorama"

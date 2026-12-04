@@ -26,7 +26,7 @@ def build_chat_model(settings: Settings) -> BaseChatModel:
     if settings.llm_temperature is not None:
         common["temperature"] = settings.llm_temperature
     # Vault-provided credentials expose a per-provider gateway URL.
-    base_url = os.getenv(f"{provider.upper()}_API_KEY_BASE_URL")
+    base_url = settings.llm_base_url or os.getenv(f"{provider.upper()}_API_KEY_BASE_URL")
     if base_url:
         common["base_url"] = base_url
 
@@ -47,6 +47,17 @@ def build_chat_model(settings: Settings) -> BaseChatModel:
             from langchain_groq import ChatGroq
 
             return ChatGroq(**common)
+        if provider == "openrouter":
+            from langchain_openai import ChatOpenAI
+
+            api_key = os.getenv("OPENROUTER_API_KEY")
+            if not api_key:
+                raise ValidationError(
+                    "OPENROUTER_API_KEY is not set. Load it in the vault or the environment."
+                )
+            if "base_url" not in common:
+                common["base_url"] = "https://openrouter.ai/api/v1"
+            return ChatOpenAI(**common, api_key=api_key)
     except ImportError as exc:
         raise ValidationError(
             f"The '{provider}' provider is not installed. "
@@ -54,5 +65,5 @@ def build_chat_model(settings: Settings) -> BaseChatModel:
         ) from exc
 
     raise ValidationError(
-        f"Unsupported provider '{provider}'. Use anthropic, openai, google, or groq."
+        f"Unsupported provider '{provider}'. Use anthropic, openai, google, groq, or openrouter."
     )
