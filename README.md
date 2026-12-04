@@ -48,7 +48,7 @@ they only execute after an explicit `yes`. The same graph powers every channel.
 | `interrupt_before` workaround | Real `interrupt()` confirmation flow |
 | Anyone with an ID could read records | Patient ID + date of birth verification, generic failures |
 | Hard dependency on Pinecone and OpenAI embeddings | Local FAQ retriever by default; Pinecone behind an optional extra |
-| No tests, linting, or CI | 57 tests, Ruff, mypy, and GitHub Actions |
+| No tests, linting, or CI | 61 tests, Ruff, mypy, and GitHub Actions |
 
 ## Quickstart
 
@@ -146,7 +146,8 @@ The most relevant ones:
 
 | Variable | Default | Notes |
 |---|---|---|
-| `CLINIC_LLM_MODEL` | `anthropic:claude-sonnet-5-5` | `provider:model`; supports anthropic, openai, google, groq |
+| `CLINIC_LLM_MODEL` | `anthropic:claude-sonnet-5-5` | `provider:model`; supports anthropic, openai, google, groq, openrouter |
+| `CLINIC_LLM_BASE_URL` | unset | Optional provider/gateway base URL override |
 | `CLINIC_REQUIRE_CONFIRMATION` | `true` | Gate cancels and reschedules |
 | `CLINIC_REQUIRE_PATIENT_VERIFICATION` | `true` | Require date of birth for patient data |
 | `CLINIC_FAQ_BACKEND` | `local` | `local` or `pinecone` |

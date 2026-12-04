@@ -33,6 +33,7 @@ class Settings(BaseSettings):
 
     llm_model: str = "anthropic:claude-sonnet-5-5"
     llm_temperature: float | None = Field(default=None, ge=0.0, le=2.0)
+    llm_base_url: str | None = None
     llm_timeout_seconds: float = Field(default=30.0, gt=0)
     llm_max_retries: int = Field(default=2, ge=0, le=5)
 
@@ -63,6 +64,7 @@ class Settings(BaseSettings):
         "whatsapp_access_token",
         "whatsapp_phone_number_id",
         "llm_temperature",
+        "llm_base_url",
         mode="before",
     )
     @classmethod
